@@ -53,7 +53,7 @@ public class GnezdoSpider extends SpiderEntity {
         targetSelector.add(1, new RevengeGoal(this));
         // со 2-го дня нападают на всех, кроме пауков
         targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, 10, true, false,
-                t -> getWorld().getTimeOfDay() / 24000L >= 1 && !(t instanceof SpiderEntity)
+                t -> getWorld().getTimeOfDay() / 24000L >= 2 && !(t instanceof SpiderEntity)
                         && !(t instanceof ArmorStandEntity) && !(t instanceof WaterCreatureEntity)
                         && !(t instanceof AmbientEntity)));
     }
@@ -79,7 +79,7 @@ public class GnezdoSpider extends SpiderEntity {
             lastTargetPos = null;
             // слышит бег
             PlayerEntity p = getWorld().getClosestPlayer(this, 32);
-            if (age % 20 == 0 && p != null && p.isSprinting() && !p.isCreative() && !p.isSpectator()) {
+            if (getWorld().getTimeOfDay() / 24000L >= 2 && age % 20 == 0 && p != null && p.isSprinting() && !p.isCreative() && !p.isSpectator()) {
                 getNavigation().startMovingTo(p, 1.1);
             }
             return;
@@ -102,7 +102,7 @@ public class GnezdoSpider extends SpiderEntity {
             if (getWorld().getBlockState(feet).isAir()) getWorld().setBlockState(feet, Blocks.COBWEB.getDefaultState());
         }
         // королева призывает детёнышей
-        if (k == 5 && age % 200 == 0 && pack(24).size() < 6 && getWorld() instanceof ServerWorld server) {
+        if (k == 5 && age % 200 == 0 && pack(24).size() < 4 && getWorld() instanceof ServerWorld server) {
             for (int i = 0; i < 2; i++) {
                 GnezdoSpider child = Mobs.TYPES.get(0).create(server);
                 if (child == null) continue;
