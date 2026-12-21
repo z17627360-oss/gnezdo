@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["H H", "SSS", "SSS"], "key": {"H": {"item": "gnezdo:spider_skin"}, "S": {"item": "gnezdo:spider_shell"}}, "result": {"id": "gnezdo:chitin_chestplate", "count": 1}}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "gnezdo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "Гнездо",
   "description": "Хоррор-выживание: мир захватывают пауки.",
   "environment": "*",

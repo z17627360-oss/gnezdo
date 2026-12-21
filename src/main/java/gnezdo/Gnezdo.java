@@ -1,10 +1,12 @@
 package gnezdo;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.ActionResult;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
@@ -36,13 +38,19 @@ public class Gnezdo implements ModInitializer {
     public void onInitialize() {
         ServerTickEvents.END_WORLD_TICK.register(this::tick);
 
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            if (!(entity instanceof SpiderEntity spider)) return;
-            var random = spider.getRandom();
-            if (random.nextFloat() < 0.5f) spider.dropItem(SKIN);
-            if (random.nextFloat() < 0.35f) spider.dropItem(SHELL);
-            if (random.nextFloat() < 0.35f) spider.dropItem(Items.SPIDER_EYE);
-            if (spider.getType() == EntityType.CAVE_SPIDER && random.nextFloat() < 0.4f) spider.dropItem(VENOM);
+        Gear.register();
+
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (!(entity instanceof LivingEntity body) || body instanceof PlayerEntity) return ActionResult.PASS;
+            if (body.isAlive() || body.isRemoved() || player.isSpectator()) return ActionResult.PASS;
+            var stack = player.getStackInHand(hand);
+            if (!stack.isOf(Gear.knife) || !Loot.needsKnife(body)) return ActionResult.PASS;
+            if (!world.isClient) {
+                Loot.butcher(body);
+                stack.damage(1, player, LivingEntity.getSlotForHand(hand));
+                body.discard();
+            }
+            return ActionResult.SUCCESS;
         });
     }
 

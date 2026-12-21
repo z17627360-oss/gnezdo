@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["E", "S", "T"], "key": {"E": {"item": "minecraft:spider_eye"}, "S": {"item": "gnezdo:spider_shell"}, "T": {"item": "minecraft:stick"}}, "result": {"id": "gnezdo:fang_dagger", "count": 1}}
