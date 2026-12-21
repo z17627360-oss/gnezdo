@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class NoDropMixin {
     @Inject(method = "dropLoot", at = @At("HEAD"), cancellable = true)
     private void gnezdo$noDrop(DamageSource source, boolean byPlayer, CallbackInfo ci) {
-        if (Loot.needsKnife((LivingEntity) (Object) this)) ci.cancel();
+        if (!Loot.butchering && Loot.needsKnife((LivingEntity) (Object) this)) ci.cancel();
     }
 }

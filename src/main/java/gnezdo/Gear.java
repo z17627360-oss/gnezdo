@@ -25,7 +25,7 @@ public class Gear {
     public static Item knife, fang, cleaver, venomBlade;
 
     private static Item add(String name, Item item) {
-        return Registry.register(Registries.ITEM, Identifier.of("gnezdo", name), item);
+        return Gnezdo.add(name, item);
     }
 
     private static Item sword(String name, ToolMaterial m, int damage, float speed) {

@@ -14,7 +14,7 @@ public abstract class CorpseMixin {
     @Inject(method = "updatePostDeath", at = @At("HEAD"), cancellable = true)
     private void gnezdo$keepBody(CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
-        if (self instanceof PlayerEntity) return;
+        if (self instanceof PlayerEntity || self instanceof net.minecraft.entity.mob.SlimeEntity) return;
         self.deathTime++;
         if (!self.getWorld().isClient() && self.deathTime >= 20 * 60 * 5) {
             self.remove(Entity.RemovalReason.KILLED);
