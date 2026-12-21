@@ -1,6 +1,14 @@
 package gnezdo;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -16,9 +24,26 @@ public class Gnezdo implements ModInitializer {
     private static final String TAG = "gnezdo_small";
     private long lastDay = 0;
 
+    public static final Item SKIN = item("spider_skin");
+    public static final Item SHELL = item("spider_shell");
+    public static final Item VENOM = item("venom_sac");
+
+    private static Item item(String name) {
+        return Registry.register(Registries.ITEM, Identifier.of("gnezdo", name), new Item(new Item.Settings()));
+    }
+
     @Override
     public void onInitialize() {
         ServerTickEvents.END_WORLD_TICK.register(this::tick);
+
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (!(entity instanceof SpiderEntity spider)) return;
+            var random = spider.getRandom();
+            if (random.nextFloat() < 0.5f) spider.dropItem(SKIN);
+            if (random.nextFloat() < 0.35f) spider.dropItem(SHELL);
+            if (random.nextFloat() < 0.35f) spider.dropItem(Items.SPIDER_EYE);
+            if (spider.getType() == EntityType.CAVE_SPIDER && random.nextFloat() < 0.4f) spider.dropItem(VENOM);
+        });
     }
 
     private void tick(ServerWorld world) {
@@ -32,6 +57,8 @@ public class Gnezdo implements ModInitializer {
             }
         }
 
+        if (world.getTime() % 20 == 0) think(world);
+
         // раз в 15 секунд пробуем подселить паучка
         if (world.getTime() % 300 != 0) return;
         int limit = (int) Math.min(2 + day, 10);
@@ -40,6 +67,45 @@ public class Gnezdo implements ModInitializer {
             int near = world.getEntitiesByClass(SpiderEntity.class, player.getBoundingBox().expand(48),
                     s -> s.isAlive() && s.getCommandTags().contains(TAG)).size();
             if (near < limit) spawnSmall(world, player);
+        }
+    }
+
+    // Раз в секунду: стая, слух, прыжки и паутина
+    private void think(ServerWorld world) {
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            if (player.isSpectator() || player.isCreative()) continue;
+            var spiders = world.getEntitiesByClass(SpiderEntity.class,
+                    player.getBoundingBox().expand(48), s -> s.isAlive());
+            for (SpiderEntity spider : spiders) {
+                var target = spider.getTarget();
+                if (target == null) {
+                    // паук слышит бег
+                    if (player.isSprinting() && spider.squaredDistanceTo(player) < 32 * 32) {
+                        spider.getNavigation().startMovingTo(player, 1.1);
+                    }
+                    continue;
+                }
+                // зовёт стаю
+                for (SpiderEntity other : spiders) {
+                    if (other.getTarget() == null && other.squaredDistanceTo(spider) < 12 * 12) {
+                        other.setTarget(target);
+                    }
+                }
+                double dist = spider.squaredDistanceTo(target);
+                if (spider.getCommandTags().contains("gnezdo_jumper")
+                        && spider.isOnGround() && dist > 16 && dist < 144) {
+                    Vec3d dir = target.getPos().subtract(spider.getPos()).normalize();
+                    spider.setVelocity(dir.x * 1.1, 0.55, dir.z * 1.1);
+                    spider.velocityModified = true;
+                }
+                if (spider.getCommandTags().contains("gnezdo_weaver")
+                        && dist < 100 && world.getTime() % 100 == 0) {
+                    BlockPos feet = target.getBlockPos();
+                    if (world.getBlockState(feet).isAir()) {
+                        world.setBlockState(feet, Blocks.COBWEB.getDefaultState());
+                    }
+                }
+            }
         }
     }
 
@@ -61,14 +127,28 @@ public class Gnezdo implements ModInitializer {
                 if (!world.getBlockState(pos).isAir()
                         || !world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) continue;
 
-                SpiderEntity spider = EntityType.SPIDER.create(world);
+                long day = world.getTimeOfDay() / 24000L + 1;
+                // какие виды уже открыты
+                int kinds = day >= 14 ? 5 : day >= 10 ? 4 : day >= 7 ? 3 : day >= 4 ? 2 : 1;
+                int kind = world.random.nextInt(kinds);
+                SpiderEntity spider = kind == 2 ? EntityType.CAVE_SPIDER.create(world)
+                        : EntityType.SPIDER.create(world);
                 if (spider == null) return;
                 spider.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
                         world.random.nextFloat() * 360f, 0f);
-                spider.getAttributeInstance(EntityAttributes.GENERIC_SCALE).setBaseValue(0.35);
-                spider.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(4.0);
-                spider.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(1.0);
-                spider.setHealth(4f);
+                double[] scale = {0.35, 0.8, 1.2, 1.0, 1.8};
+                double[] health = {4, 12, 14, 18, 40};
+                double[] damage = {1, 3, 2, 3, 7};
+                String[] tags = {"gnezdo_tiny", "gnezdo_jumper", "gnezdo_poison", "gnezdo_weaver", "gnezdo_hunter"};
+                String[] names = {"", "Прыгун", "Ядовитый", "Ткач", "Охотник"};
+                double grow = 1.0 + Math.min(day, 30) * 0.02; // сильнее с каждым днём
+                spider.getAttributeInstance(EntityAttributes.GENERIC_SCALE).setBaseValue(scale[kind]);
+                spider.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(health[kind] * grow);
+                spider.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(damage[kind] * grow);
+                spider.getAttributeInstance(EntityAttributes.GENERIC_FOLLOW_RANGE).setBaseValue(32);
+                spider.setHealth(spider.getMaxHealth());
+                spider.addCommandTag(tags[kind]);
+                if (kind > 0) spider.setCustomName(Text.literal(names[kind]));
                 spider.addCommandTag(TAG);
                 world.spawnEntity(spider);
                 return;
