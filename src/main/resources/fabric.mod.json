@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "gnezdo",
+  "version": "0.1.0",
+  "name": "Гнездо",
+  "description": "Хоррор-выживание: мир захватывают пауки.",
+  "environment": "*",
+  "entrypoints": { "main": ["gnezdo.Gnezdo"] },
+  "mixins": ["gnezdo.mixins.json"],
+  "depends": { "fabricloader": ">=0.15.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}

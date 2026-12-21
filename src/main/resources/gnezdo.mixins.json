@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "gnezdo.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["CorpseMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
