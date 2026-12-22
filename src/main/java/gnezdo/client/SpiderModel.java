@@ -104,7 +104,7 @@ public class SpiderModel extends SinglePartEntityModel<GnezdoSpider> {
         ModelPart body = root.getChild("body");
         body.pivotY = dead ? 4.5f : MathHelper.sin(time * 0.08f) * 0.3f;
 
-        float big = new float[]{0.85f, 0.85f, 1.15f, 1.25f, 1.05f, 1.35f}[kind];
+        float big = new float[]{0.85f, 0.85f, 1.15f, 1.25f, 1.05f, 1.4f, 0.9f, 1.4f, 1.5f}[kind];
         ModelPart abdomen = body.getChild("abdomen");
         abdomen.xScale = big;
         abdomen.yScale = big;
