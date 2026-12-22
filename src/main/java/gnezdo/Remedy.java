@@ -24,9 +24,9 @@ public class Remedy extends Item {
         if (world instanceof ServerWorld server) {
             if (kind == 0) player.heal(6);
             if (kind == 1) player.removeStatusEffect(StatusEffects.POISON);
-            if (kind == 2) Survival.change(server, player, 0, 35);
+            if (kind == 2) Survival.change(server, player, 35);
             if (kind == 3) {
-                Survival.change(server, player, 2.0f, 10);
+                Survival.change(server, player, 10);
                 player.getHungerManager().add(6, 0.6f);
             }
         }

@@ -22,11 +22,12 @@ public class Loot {
     public static void butcher(LivingEntity e, PlayerEntity player) {
         if (e instanceof GnezdoSpider spider) {
             int k = spider.kind();
-            drop(e, Gnezdo.SKIN, 1, k >= 4 ? 4 : 2);
+            drop(e, Gnezdo.SKIN, 1, k == 4 || k == 7 || k == 5 ? 4 : 2);
             drop(e, Gnezdo.SHELL, k == 0 ? 0 : 1, k == 5 ? 12 : 2);
             drop(e, Items.SPIDER_EYE, 0, 1);
             drop(e, Items.STRING, 0, 2);
-            if (k == 2 || k == 5) drop(e, Gnezdo.VENOM, k == 5 ? 3 : 0, k == 5 ? 5 : 1);
+            if (k == 2 || k == 5 || k == 8) drop(e, Gnezdo.VENOM, k == 5 ? 3 : 0, k == 5 ? 5 : 1);
+            if (k == 5) { drop(e, Gnezdo.HEART, 1, 1); drop(e, Items.DIAMOND, 3, 6); }
         } else {
             butchering = true;
             try {

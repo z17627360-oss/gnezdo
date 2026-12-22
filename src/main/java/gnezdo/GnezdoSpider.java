@@ -67,17 +67,37 @@ public class GnezdoSpider extends SpiderEntity {
         for (GnezdoSpider other : pack(radius)) if (other.getTarget() == null) other.setTarget(target);
     }
 
+    private void tryCocoon(int radius) {
+        if (!(getWorld() instanceof ServerWorld server)) return;
+        for (int i = 0; i < 12; i++) {
+            BlockPos p = getBlockPos().add(random.nextBetween(-radius, radius), 0, random.nextBetween(-radius, radius));
+            if (server.getBlockState(p).isAir() && server.getBlockState(p.down()).isSolidBlock(server, p.down())) {
+                server.setBlockState(p, Gnezdo.COCOON.getDefaultState());
+                return;
+            }
+        }
+    }
+
     @Override
     protected void mobTick() {
         super.mobTick();
         int k = kind();
         LivingEntity target = getTarget();
-        if (k == 5) bar.setPercent(getHealth() / getMaxHealth());
+        float ratio = getHealth() / getMaxHealth();
+        if (k == 5) {
+            bar.setPercent(ratio);
+            if (age % 400 == 0 && random.nextInt(3) == 0) tryCocoon(9); // редкие коконы
+        }
+        if (k == 8 && age % 600 == 0 && random.nextBoolean()) tryCocoon(4);
         if (jumpCooldown > 0) jumpCooldown--;
+        // скрытень невидим, пока не подберётся близко
+        if (k == 6) {
+            if (target == null || squaredDistanceTo(target) > 64) addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 40, 0, false, false));
+            else removeStatusEffect(StatusEffects.INVISIBILITY);
+        }
 
         if (target == null) {
             lastTargetPos = null;
-            // слышит бег
             PlayerEntity p = getWorld().getClosestPlayer(this, 32);
             if (getWorld().getTimeOfDay() / 24000L >= 2 && age % 20 == 0 && p != null && p.isSprinting() && !p.isCreative() && !p.isSpectator()) {
                 getNavigation().startMovingTo(p, 1.1);
@@ -90,8 +110,7 @@ public class GnezdoSpider extends SpiderEntity {
         lastTargetPos = target.getPos();
         double dist = squaredDistanceTo(target);
 
-        // прыгун целится туда, куда бежит жертва
-        if (k == 1 && jumpCooldown == 0 && isOnGround() && dist > 16 && dist < 144) {
+        if ((k == 1 || k == 6) && jumpCooldown == 0 && isOnGround() && dist > 16 && dist < 144) {
             Vec3d dir = target.getPos().add(move.multiply(6)).subtract(getPos()).normalize();
             setVelocity(dir.x * 1.1, 0.55, dir.z * 1.1);
             velocityModified = true;
@@ -101,22 +120,25 @@ public class GnezdoSpider extends SpiderEntity {
             BlockPos feet = target.getBlockPos();
             if (getWorld().getBlockState(feet).isAir()) getWorld().setBlockState(feet, Blocks.COBWEB.getDefaultState());
         }
-        // королева призывает детёнышей
-        if (k == 5 && age % 200 == 0 && pack(24).size() < 4 && getWorld() instanceof ServerWorld server) {
-            for (int i = 0; i < 2; i++) {
-                GnezdoSpider child = Mobs.TYPES.get(0).create(server);
-                if (child == null) continue;
-                child.refreshPositionAndAngles(getX() + i * 2 - 1, getY(), getZ(), getYaw(), 0);
-                child.setTarget(target);
-                server.spawnEntity(child);
+        // королева: на 2/3 и 1/3 здоровья зовёт подмогу и звереет
+        if (k == 5 && getWorld() instanceof ServerWorld server) {
+            if (ratio < 0.66f && age % 240 == 0 && pack(30).size() < 8) {
+                for (int i = 0; i < 2; i++) {
+                    GnezdoSpider child = Mobs.TYPES.get(Gnezdo.randomKind(server)).create(server);
+                    if (child == null) continue;
+                    child.refreshPositionAndAngles(getX() + i * 3 - 1.5, getY(), getZ() + 2, getYaw(), 0);
+                    child.setTarget(target);
+                    server.spawnEntity(child);
+                }
             }
+            if (ratio < 0.33f) addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 1, false, false));
         }
     }
 
     @Override
     public boolean tryAttack(Entity target) {
         boolean hit = super.tryAttack(target);
-        if (hit && (kind() == 2 || kind() == 5) && target instanceof LivingEntity living) {
+        if (hit && (kind() == 2 || kind() == 5 || kind() == 8) && target instanceof LivingEntity living) {
             living.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0));
         }
         return hit;
@@ -149,6 +171,18 @@ public class GnezdoSpider extends SpiderEntity {
     public void onDeath(DamageSource source) {
         super.onDeath(source);
         bar.clearPlayers();
+        if (kind() == 5 && getWorld() instanceof ServerWorld server) {
+            State.get(server).queenDead = true;
+            State.get(server).markDirty();
+            for (ServerWorld w : server.getServer().getWorlds()) {
+                for (GnezdoSpider other : w.getEntitiesByClass(GnezdoSpider.class, new net.minecraft.util.math.Box(-30000000, -64, -30000000, 30000000, 320, 30000000), x -> x != this && x.isAlive())) {
+                    other.kill();
+                }
+                for (var player : w.getPlayers()) {
+                    player.sendMessage(Text.literal("Королева мертва. Гнездо рассыпается...").formatted(net.minecraft.util.Formatting.GOLD), false);
+                }
+            }
+        }
     }
 
     // раненый отступает, зовёт стаю и возвращается

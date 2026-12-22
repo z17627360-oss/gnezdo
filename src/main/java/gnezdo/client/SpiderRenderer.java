@@ -19,7 +19,7 @@ public class SpiderRenderer extends MobEntityRenderer<GnezdoSpider, SpiderModel>
 
     @Override
     protected void scale(GnezdoSpider entity, MatrixStack matrices, float tickDelta) {
-        float s = new float[]{0.25f, 0.55f, 0.65f, 0.75f, 1.05f, 3.0f}[entity.kind()];
+        float s = new float[]{0.25f, 0.55f, 0.65f, 0.75f, 1.05f, 3.8f, 0.8f, 1.3f, 0.85f}[entity.kind()];
         matrices.scale(s, s, s);
     }
 
