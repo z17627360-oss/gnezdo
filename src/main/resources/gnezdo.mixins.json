@@ -2,7 +2,7 @@
   "required": true,
   "package": "gnezdo.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["CorpseMixin", "NoDropMixin", "DropInvoker"],
-  "client": ["CorpseColorMixin", "CorpsePoseMixin"],
+  "mixins": ["CorpseMixin", "NoDropMixin", "DropInvoker", "NetherPortalMixin"],
+  "client": ["CorpseColorMixin", "CorpsePoseMixin", "NightMixin"],
   "injectors": { "defaultRequire": 1 }
 }

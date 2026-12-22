@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["SES", "EDE", "SES"], "key": {"S": {"item": "gnezdo:spider_shell"}, "E": {"item": "minecraft:spider_eye"}, "D": {"item": "minecraft:diamond"}}, "result": {"id": "gnezdo:nest_eye", "count": 1}}
