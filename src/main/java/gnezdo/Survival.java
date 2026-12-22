@@ -89,6 +89,7 @@ public class Survival {
             player.playSoundToPlayer(SoundEvents.ENTITY_SPIDER_AMBIENT, SoundCategory.HOSTILE, 0.8f, 0.5f);
         }
         if (s < 25f && world.getTime() % 400 == 0) player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 120, 0));
+        if (s <= 0f) player.damage(world.getDamageSources().magic(), 2f);
         if (s < 10f) player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 60, 0));
     }
 

@@ -39,6 +39,8 @@ public class Gnezdo implements ModInitializer {
     private static final List<Item> ALL = new ArrayList<>();
     public static final RegistryKey<World> CAVES = RegistryKey.of(RegistryKeys.WORLD, Identifier.of("gnezdo", "caves"));
 
+    public static final net.minecraft.sound.SoundEvent CRAWL = Registry.register(Registries.SOUND_EVENT,
+            Identifier.of("gnezdo", "crawl"), net.minecraft.sound.SoundEvent.of(Identifier.of("gnezdo", "crawl")));
     public static final Item SKIN = add("spider_skin", new Item(new Item.Settings()));
     public static final Item SHELL = add("spider_shell", new Item(new Item.Settings()));
     public static final Item VENOM = add("venom_sac", new Item(new Item.Settings()));
