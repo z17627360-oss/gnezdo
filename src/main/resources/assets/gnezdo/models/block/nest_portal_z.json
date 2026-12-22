@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "textures": {"p": "gnezdo:block/nest_portal", "particle": "gnezdo:block/nest_portal"}, "elements": [{"from": [7, 0, 0], "to": [9, 16, 16], "faces": {"up": {"texture": "#p"}, "down": {"texture": "#p"}, "north": {"texture": "#p"}, "south": {"texture": "#p"}, "east": {"texture": "#p"}, "west": {"texture": "#p"}}}]}
