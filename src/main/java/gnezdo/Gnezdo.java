@@ -174,7 +174,8 @@ public class Gnezdo implements ModInitializer {
 
     // чем дальше, тем меньше животных; рядом с игроком они не пропадают
     private void thinAnimals(ServerWorld world, long day) {
-        int allowed = (int) Math.max(0, 40 - day * 2);
+        if (day <= 3) return;
+        int allowed = (int) Math.max(0, 120 - (day - 3) * 7);
         List<Entity> wild = new ArrayList<>();
         int total = 0;
         for (Entity e : world.iterateEntities()) {

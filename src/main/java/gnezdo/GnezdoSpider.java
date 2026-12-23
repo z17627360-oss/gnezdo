@@ -99,7 +99,7 @@ public class GnezdoSpider extends SpiderEntity {
         if (target == null) {
             lastTargetPos = null;
             PlayerEntity p = getWorld().getClosestPlayer(this, 32);
-            if (getWorld().getTimeOfDay() / 24000L >= 2 && age % 20 == 0 && p != null && p.isSprinting() && !p.isCreative() && !p.isSpectator()) {
+            if (getWorld().getTimeOfDay() / 24000L >= 2 && age % 40 == 0 && getNavigation().isIdle() && p != null && p.isSprinting() && !p.isCreative() && !p.isSpectator()) {
                 getNavigation().startMovingTo(p, 1.1);
             }
             return;
@@ -196,7 +196,7 @@ public class GnezdoSpider extends SpiderEntity {
 
         @Override
         public boolean canStart() {
-            return !used && kind() != 0 && kind() != 5 && getTarget() != null && getHealth() < getMaxHealth() * 0.35f;
+            return !used && getNavigation().isIdle() && kind() != 0 && kind() != 5 && getTarget() != null && getHealth() < getMaxHealth() * 0.35f;
         }
 
         @Override
@@ -204,12 +204,12 @@ public class GnezdoSpider extends SpiderEntity {
             used = true;
             ticks = 60;
             Vec3d away = getPos().add(getPos().subtract(getTarget().getPos()).normalize().multiply(12));
-            getNavigation().startMovingTo(away.x, away.y, away.z, 1.35);
+            if (!getNavigation().startMovingTo(away.x, away.y, away.z, 1.35)) ticks = 0;
         }
 
         @Override
         public boolean shouldContinue() {
-            return ticks-- > 0;
+            return ticks-- > 0 && !getNavigation().isIdle();
         }
 
         @Override
@@ -242,12 +242,12 @@ public class GnezdoSpider extends SpiderEntity {
             Vec3d t = getTarget().getPos();
             Vec3d to = t.subtract(getPos()).normalize();
             double side = getId() % 2 == 0 ? 5 : -5;
-            getNavigation().startMovingTo(t.x - to.z * side, t.y, t.z + to.x * side, 1.2);
+            if (!getNavigation().startMovingTo(t.x - to.z * side, t.y, t.z + to.x * side, 1.2)) ticks = 0;
         }
 
         @Override
         public boolean shouldContinue() {
-            return ticks-- > 0 && getTarget() != null;
+            return ticks-- > 0 && getTarget() != null && !getNavigation().isIdle();
         }
     }
 }

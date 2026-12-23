@@ -19,7 +19,7 @@ import java.util.UUID;
 public class Dim {
     private static final Map<UUID, Long> LAST = new HashMap<>();
     private static final BlockPos ENTRY = new BlockPos(0, 0, 0);
-    private static final BlockPos ALTAR_POS = new BlockPos(170, -8, 30);
+    private static final BlockPos ALTAR_POS = new BlockPos(220, -20, 30);
 
     public static void enter(ServerPlayerEntity player, ServerWorld from) {
         long now = System.currentTimeMillis();
@@ -40,7 +40,7 @@ public class Dim {
             }
             build(caves);
             player.teleport(caves, 0.5, 0, 3.5, 180f, 0f);
-            player.sendMessage(Text.literal("Алтарь Королевы где-то глубоко в пещерах, на востоке...").formatted(Formatting.DARK_PURPLE), false);
+            player.sendMessage(Text.literal("Алтарь Королевы где-то глубоко в пещерах, на востоке, очень далеко...").formatted(Formatting.DARK_PURPLE), false);
         }
     }
 
@@ -51,7 +51,7 @@ public class Dim {
     // неровная пещера: несколько пересекающихся «пузырей», ровный пол
     private static void cavern(ServerWorld w, BlockPos c, int radius, long seed) {
         java.util.Random rnd = new java.util.Random(seed);
-        int lobes = 4;
+        int lobes = radius > 20 ? 7 : 4;
         int[][] lob = new int[lobes][3];
         for (int i = 0; i < lobes; i++) {
             lob[i][0] = i == 0 ? 0 : rnd.nextInt(radius) - radius / 2;
@@ -78,24 +78,6 @@ public class Dim {
                         ? Blocks.TUFF.getDefaultState() : Blocks.DEEPSLATE.getDefaultState());
             }
         }
-        // паутина, кости и коконы
-        for (int i = 0; i < radius * 8; i++) {
-            int x = c.getX() + w.random.nextBetween(-R, R), z = c.getZ() + w.random.nextBetween(-R, R);
-            int y = c.getY() + w.random.nextInt(radius);
-            BlockPos p = new BlockPos(x, y, z);
-            if (!w.getBlockState(p).isAir()) continue;
-            if (!w.getBlockState(p.up()).isAir() || !w.getBlockState(p.down()).isAir()) {
-                set(w, x, y, z, w.random.nextInt(3) == 0 ? Blocks.COBWEB.getDefaultState() : Blocks.AIR.getDefaultState());
-            }
-        }
-        for (int i = 0; i < radius; i++) {
-            int x = c.getX() + w.random.nextBetween(-radius, radius), z = c.getZ() + w.random.nextBetween(-radius, radius);
-            BlockPos p = new BlockPos(x, c.getY(), z);
-            if (w.getBlockState(p).isAir() && w.getBlockState(p.down()).isSolidBlock(w, p.down())) {
-                set(w, x, c.getY(), z, i % 3 == 0 ? Gnezdo.COCOON.getDefaultState()
-                        : i % 3 == 1 ? Blocks.BONE_BLOCK.getDefaultState() : Blocks.COBWEB.getDefaultState());
-            }
-        }
     }
 
     private static void build(ServerWorld w) {
@@ -112,7 +94,7 @@ public class Dim {
         }
         // далёкая пещера с алтарём
         if (!w.getBlockState(ALTAR_POS.up()).isOf(Gnezdo.ALTAR)) {
-            cavern(w, ALTAR_POS, 13, 11);
+            cavern(w, ALTAR_POS, 30, 11);
             for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
                 set(w, ALTAR_POS.getX() + dx, ALTAR_POS.getY(), ALTAR_POS.getZ() + dz, Blocks.POLISHED_DEEPSLATE.getDefaultState());
             }
